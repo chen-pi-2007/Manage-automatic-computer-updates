@@ -11,7 +11,7 @@ namespace UpdateHelper.Presentation.ViewModels;
 public sealed record FootprintRow(string Kind, string Path, string Confidence, string Change);
 
 /// <summary>
-/// 设置页"监控安装"：选一个安装包 → 在监控下运行 → 装完列出这次的足迹（只读）。
+/// "安装记录"页：选一个安装包 → 在监控下运行 → 装完列出这次的足迹（只读）。
 /// 选文件由组合根注入（界面里是文件对话框，测试里是假函数），所以这里不依赖 WPF，可以单测。
 /// 只在监控模块已开启时可用；同一时间只跑一个。
 /// </summary>
@@ -27,13 +27,18 @@ public sealed partial class MonitorInstallViewModel : ObservableObject
         _settings = settings;
         _pickInstaller = pickInstaller;
         // 开关变了，按钮是否可用随之变
-        _settings.PropertyChanged += (_, _) => StartCommand.NotifyCanExecuteChanged();
+        _settings.PropertyChanged += (_, _) =>
+        {
+            StartCommand.NotifyCanExecuteChanged();
+            OnPropertyChanged(nameof(ModuleOff));
+        };
     }
 
-    public string Note =>
-        "选一个安装程序（.exe 或 .msi），会像双击一样运行它，同时记录它新建了哪些文件、注册表和计划任务，以及改动了哪些注册表值" +
-        "（覆盖已有的文件不记录）。安装程序退出后自动结束并列出结果；安装完自动打开了软件或浏览器、迟迟不结束时，可以点「结束监控」。" +
-        "只记录，不删除任何东西；标「可能」的项需要你自己判断是否属于这个软件。";
+    /// <summary>"监控安装…"按钮的悬停说明。</summary>
+    public string Note => "运行一个安装程序，记录它新增和改动的文件、注册表与计划任务。只记录，不删除。";
+
+    /// <summary>监控模块没开：界面提示去设置里打开。</summary>
+    public bool ModuleOff => !_settings.Current.MonitorModuleEnabled;
 
     /// <summary>进行中的进度、失败原因等一行提示。</summary>
     [ObservableProperty] private string? _message;
@@ -46,10 +51,10 @@ public sealed partial class MonitorInstallViewModel : ObservableObject
     /// <summary>结果标题，如"setup.exe · 2026-11-16 16:28"；没有结果时为 null。</summary>
     [ObservableProperty] private string? _resultTitle;
 
-    /// <summary>结果汇总，如"共 6 项：确定 5 项，可能 1 项（需你确认）"。</summary>
+    /// <summary>结果汇总，如"共 6 项，其中 1 项由系统服务写入，不一定属于这个软件"。</summary>
     [ObservableProperty] private string? _summary;
 
-    /// <summary>完整性说明："记录完整"或"可能不完整：……"。</summary>
+    /// <summary>不完整/旧版记录的提醒；完整时为 null。</summary>
     [ObservableProperty] private string? _completenessText;
 
     public ObservableCollection<FootprintRow> Entries { get; } = [];
@@ -74,14 +79,14 @@ public sealed partial class MonitorInstallViewModel : ObservableObject
         var stop = new CancellationTokenSource();
         _stop = stop;
         IsRunning = true;
-        Message = $"正在监控 {Path.GetFileName(path)} 的安装……装完（安装程序退出）后会自动结束。";
+        Message = $"正在监控 {Path.GetFileName(path)}，安装程序退出后自动结束";
         var found = 0;
         var progress = new Progress<DiscoveryItem>(_ =>
         {
             var n = Interlocked.Increment(ref found);
             // 进度回调是异步投递的，可能在结束之后才到：那时别再把"正在监控"写回去
             if (ReferenceEquals(_stop, stop) && !stop.IsCancellationRequested)
-                Message = $"正在监控 {Path.GetFileName(path)} 的安装：已发现 {n} 项改动……";
+                Message = $"正在监控 {Path.GetFileName(path)}，已发现 {n} 项改动";
         });
         try
         {
@@ -89,7 +94,7 @@ public sealed partial class MonitorInstallViewModel : ObservableObject
             if (stop.IsCancellationRequested && footprint.RootPid == 0)
             {
                 // 安装程序还没启动就结束了：这份是空结果，别拿它顶掉界面上上一次的结果
-                Message = "已结束监控：安装程序还没有启动，这次没有记录任何东西。";
+                Message = "已结束监控，安装程序还没启动，没有记录";
             }
             else
             {
@@ -99,7 +104,7 @@ public sealed partial class MonitorInstallViewModel : ObservableObject
         }
         catch (OperationCanceledException) when (stop.IsCancellationRequested)
         {
-            Message = "已结束监控：安装程序还没有启动，这次没有记录任何东西。";
+            Message = "已结束监控，安装程序还没启动，没有记录";
         }
         catch (Exception ex)
         {
@@ -120,11 +125,11 @@ public sealed partial class MonitorInstallViewModel : ObservableObject
     private void Stop()
     {
         if (_stop is not { IsCancellationRequested: false } stop) return;
-        Message = "正在结束监控，整理结果……";
+        Message = "正在结束监控…";
         stop.Cancel();
     }
 
-    /// <summary>显示最近一次保存的足迹（打开设置页时调用）；读不到就保持空。</summary>
+    /// <summary>显示最近一次保存的足迹（打开安装记录页时调用）；读不到就保持空。</summary>
     public void LoadLatest()
     {
         if (IsRunning) return;
@@ -149,20 +154,20 @@ public sealed partial class MonitorInstallViewModel : ObservableObject
             // 默认值的路径以 \ 结尾（值名为空），给用户显示成"（默认）"
             var shown = e.Type == FootprintEntryType.RegistryValue && e.Path.EndsWith('\\') ? e.Path + "（默认）" : e.Path;
             Entries.Add(new FootprintRow(KindText(e.Type), shown,
-                e.Confidence == FootprintConfidence.Certain ? "确定" : "可能",
+                e.Confidence == FootprintConfidence.Certain ? "安装程序" : "系统服务",
                 e.IsNew ? "新增" : "修改"));
         }
 
         ResultTitle = $"{Path.GetFileName(fp.RootExe)} · {fp.Start.ToLocalTime():yyyy-MM-dd HH:mm}";
         var possible = fp.Entries.Count(e => e.Confidence == FootprintConfidence.Possible);
-        Summary = fp.Entries.Count == 0
-            ? "没有记录到新增或改动的项"
-            : $"共 {fp.Entries.Count} 项：确定 {fp.Entries.Count - possible} 项，可能 {possible} 项（需你确认）";
-        CompletenessText = fp.Completeness.IsComplete
-            ? "记录完整"
-            : "可能不完整：" + string.Join("；", fp.Completeness.Reasons);
-        if (fp.EngineVersion < MonitorFootprint.CurrentEngineVersion)
-            CompletenessText += "。注意：这是旧版本记录的结果，其中“新增 / 修改”的区分可能不准，仅供参考";
+        Summary = fp.Entries.Count == 0 ? "没有记录到改动"
+            : possible == 0 ? $"共 {fp.Entries.Count} 项"
+            : $"共 {fp.Entries.Count} 项，其中 {possible} 项由系统服务写入，不一定属于这个软件";
+        // 完整时不占地方；只在不完整或旧版记录时提醒
+        var notes = new List<string>();
+        if (!fp.Completeness.IsComplete) notes.Add("记录可能不完整：" + string.Join("；", fp.Completeness.Reasons));
+        if (fp.EngineVersion < MonitorFootprint.CurrentEngineVersion) notes.Add("这是旧版本的记录，“新增”和“修改”可能分得不准");
+        CompletenessText = notes.Count == 0 ? null : string.Join("。", notes);
     }
 
     private static string KindText(FootprintEntryType t) => t switch

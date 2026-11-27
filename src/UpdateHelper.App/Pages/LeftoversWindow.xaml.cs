@@ -55,7 +55,7 @@ public partial class LeftoversWindow : Window
 
         var ask = count == 0
             ? $"将运行“{_group.Name}”自带的卸载程序，不清理残留。继续？"
-            : $"将先运行“{_group.Name}”自带的卸载程序，再把勾选的 {count} 项残留备份后删除（可在“历史”页一键恢复）。继续？";
+            : $"将先运行“{_group.Name}”自带的卸载程序，再把勾选的 {count} 项残留备份后删除。继续？";
         if (!await AppHost.Confirm.ConfirmAsync("确认卸载", ask)) return;
 
         DeleteButton.IsEnabled = false;

@@ -189,18 +189,11 @@ public sealed class SettingsViewModelTests : IDisposable
     }
 
     [Fact]
-    public void Note_explains_both_on_and_off()
+    public void Monitor_note_is_one_short_line()
     {
         var note = NewVm().MonitorNote;
-        Assert.Contains("打开开关", note);
-        Assert.Contains("关闭开关", note);
-    }
-
-    [Fact]
-    public void Note_mentions_optional_monitor_module()
-    {
-        var note = NewVm().MonitorNote;
-        Assert.Contains("默认关闭", note);
-        Assert.Contains("可选", note);
+        Assert.Contains("卸载", note);
+        Assert.True(note.Length <= 30, note);
+        Assert.DoesNotContain("。", note);
     }
 }

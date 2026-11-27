@@ -40,7 +40,6 @@ public sealed class PageViewModelTests : IDisposable
         await state.RefreshAsync();
 
         Assert.Equal("有 4 个更新可用", home.SummaryTitle);   // "不管"档不算
-        Assert.Equal("其中 2 个低风险、1 个需确认、1 个不自动", home.SummaryDetail);
         Assert.Equal("已识别 2 个软件", home.SoftwareCountText);   // 组件合集不算
         Assert.StartsWith("上次检查：", home.LastCheckedText);
     }
@@ -54,7 +53,6 @@ public sealed class PageViewModelTests : IDisposable
         await state.RefreshAsync();
 
         Assert.Equal("所有软件都是最新的", home.SummaryTitle);
-        Assert.Equal("", home.SummaryDetail);
         Assert.Equal("无法从 winget 获取更新信息：x", home.Warning);
     }
 
@@ -102,9 +100,6 @@ public sealed class PageViewModelTests : IDisposable
         Assert.Equal(1, vm.CheckIntervalHours);
         var saved = new SettingsStore(path).Load();
         Assert.Equal((30, 1, false), (saved.ObservationDays, saved.CheckIntervalHours, saved.TrayEnabled));
-        // 0.7.0 后：免确认更新已可用，自动安装仍在开发中
-        Assert.Contains("免确认更新", vm.AutoUpdateNote);
-        Assert.Contains("开发中", vm.AutoUpdateNote);
     }
 
     // —— 我的软件 ——
@@ -191,4 +186,12 @@ public sealed class PageViewModelTests : IDisposable
         await state.RefreshAsync();   // 每次检查结束都会重新读历史
         Assert.Empty(vm.Rows);
     }
+
+    [Theory]
+    [InlineData(null, "")]
+    [InlineData(512L, "512 KB")]
+    [InlineData(364544L, "356 MB")]
+    [InlineData(1258291L, "1.2 GB")]
+    public void Software_size_is_formatted_like_explorer(long? kb, string expected) =>
+        Assert.Equal(expected, SoftwareRow.FormatSize(kb));
 }

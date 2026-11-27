@@ -15,12 +15,13 @@ public partial class App : Application
     /// <summary>--page 参数可用的页面名。</summary>
     internal static readonly Dictionary<string, Type> PageTypes = new(StringComparer.OrdinalIgnoreCase)
     {
-        ["home"] = typeof(Pages.HomePage),
+        ["home"] = typeof(Pages.UpdatesPage),   // 旧参数兼容：首页已并入更新页
         ["updates"] = typeof(Pages.UpdatesPage),
         ["software"] = typeof(Pages.SoftwarePage),
         ["background"] = typeof(Pages.BackgroundPage),
         ["security"] = typeof(Pages.SecurityPage),
         ["rules"] = typeof(Pages.RulesPage),
+        ["installlog"] = typeof(Pages.InstallLogPage),
         ["history"] = typeof(Pages.HistoryPage),
         ["settings"] = typeof(Pages.SettingsPage),
     };

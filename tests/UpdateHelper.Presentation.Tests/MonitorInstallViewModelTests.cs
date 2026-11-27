@@ -27,7 +27,8 @@ public sealed class MonitorInstallViewModelTests : IDisposable
 
     private static MonitorFootprint Footprint(bool complete = true, params FootprintEntry[] entries) =>
         new("id1", T, T.AddSeconds(5), 42, @"C:\Downloads\setup.exe", null,
-            new FootprintCompleteness(complete, complete ? [] : ["监控丢事件 3 个，部分改动可能没有被记录"]), entries);
+            new FootprintCompleteness(complete, complete ? [] : ["监控丢事件 3 个，部分改动可能没有被记录"]), entries)
+        { EngineVersion = MonitorFootprint.CurrentEngineVersion };
 
     private static FootprintEntry Entry(FootprintEntryType type, string path, FootprintConfidence c = FootprintConfidence.Certain,
         bool isNew = true) => new(type, path, null, c, 42, null, T, isNew);
@@ -39,8 +40,21 @@ public sealed class MonitorInstallViewModelTests : IDisposable
         var vm = NewVm(settings);
         Assert.False(vm.StartCommand.CanExecute(null));
 
+        Assert.True(vm.ModuleOff);
+
         settings.Update(x => x with { MonitorModuleEnabled = true });
         Assert.True(vm.StartCommand.CanExecute(null));
+        Assert.False(vm.ModuleOff);
+    }
+
+    [Fact]
+    public async Task Old_engine_footprint_gets_a_short_caveat()
+    {
+        _backend.OnStartMonitoredInstall = (_, _) => Task.FromResult(Footprint(true) with { EngineVersion = 0 });
+        var vm = NewVm(NewSettings(true));
+        await vm.StartCommand.ExecuteAsync(null);
+        Assert.Contains("旧版本", vm.CompletenessText);
+        Assert.Equal("没有记录到改动", vm.Summary);
     }
 
     [Fact]
@@ -66,13 +80,13 @@ public sealed class MonitorInstallViewModelTests : IDisposable
 
         Assert.Equal(@"C:\Downloads\setup.exe", _backend.LastMonitoredInstaller);
         Assert.Equal(3, vm.Entries.Count);
-        Assert.Equal("确定", vm.Entries[0].Confidence);
-        Assert.Equal("可能", vm.Entries[^1].Confidence);
+        Assert.Equal("安装程序", vm.Entries[0].Confidence);
+        Assert.Equal("系统服务", vm.Entries[^1].Confidence);
         Assert.Contains(vm.Entries, r => r.Kind == "计划任务" && r.Path == @"\FooUpdater");
         Assert.Contains(vm.Entries, r => r.Kind == "注册表值" && r.Change == "修改");
         Assert.Contains("共 3 项", vm.Summary);
-        Assert.Contains("1 项", vm.Summary);   // 「可能」档的项数
-        Assert.Contains("完整", vm.CompletenessText);
+        Assert.Contains("其中 1 项由系统服务写入", vm.Summary);   // 系统进程代写的项数
+        Assert.Null(vm.CompletenessText);   // 完整时不显示提醒
         Assert.False(vm.IsRunning);
     }
 

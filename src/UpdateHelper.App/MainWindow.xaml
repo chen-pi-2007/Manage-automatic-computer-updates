@@ -18,17 +18,17 @@
         </ui:TitleBar>
         <ui:NavigationView x:Name="Nav" Grid.Row="1" PaneDisplayMode="Left" IsBackButtonVisible="Collapsed" OpenPaneLength="220">
             <ui:NavigationView.MenuItems>
-                <ui:NavigationViewItem Content="首页" Icon="{ui:SymbolIcon Home24}" TargetPageType="{x:Type pages:HomePage}" />
                 <ui:NavigationViewItem Content="更新" Icon="{ui:SymbolIcon ArrowSync24}" TargetPageType="{x:Type pages:UpdatesPage}" />
-                <ui:NavigationViewItem Content="我的软件" Icon="{ui:SymbolIcon Apps24}" TargetPageType="{x:Type pages:SoftwarePage}" />
-                <ui:NavigationViewItem Content="后台项目" Icon="{ui:SymbolIcon Pulse24}" TargetPageType="{x:Type pages:BackgroundPage}" />
-                <ui:NavigationViewItem Content="安全" Icon="{ui:SymbolIcon ShieldCheckmark24}" TargetPageType="{x:Type pages:SecurityPage}" />
-                <ui:NavigationViewItem Content="规则" Icon="{ui:SymbolIcon DocumentBulletList24}" TargetPageType="{x:Type pages:RulesPage}" />
+                <ui:NavigationViewItem Content="已安装" Icon="{ui:SymbolIcon Apps24}" TargetPageType="{x:Type pages:SoftwarePage}" />
+                <ui:NavigationViewItem Content="安装记录" Icon="{ui:SymbolIcon DocumentSearch24}" TargetPageType="{x:Type pages:InstallLogPage}" />
+                <ui:NavigationViewItem Content="启动项" Icon="{ui:SymbolIcon Pulse24}" TargetPageType="{x:Type pages:BackgroundPage}" />
                 <ui:NavigationViewItem Content="历史" Icon="{ui:SymbolIcon History24}" TargetPageType="{x:Type pages:HistoryPage}" />
+                <ui:NavigationViewItem Content="安全" Icon="{ui:SymbolIcon ShieldCheckmark24}" TargetPageType="{x:Type pages:SecurityPage}" />
             </ui:NavigationView.MenuItems>
             <ui:NavigationView.FooterMenuItems>
+                <ui:NavigationViewItem Content="规则源" Icon="{ui:SymbolIcon DocumentBulletList24}" TargetPageType="{x:Type pages:RulesPage}" />
                 <ui:NavigationViewItem Content="设置" Icon="{ui:SymbolIcon Settings24}" TargetPageType="{x:Type pages:SettingsPage}" />
-            </ui:NavigationView.FooterMenuItems>
+</ui:NavigationView.FooterMenuItems>
         </ui:NavigationView>
     </Grid>
 </ui:FluentWindow>

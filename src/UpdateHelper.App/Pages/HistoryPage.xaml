@@ -24,7 +24,7 @@
                 <DataGridTextColumn Header="方式" Binding="{Binding Trigger}" Width="60" />
             </ui:DataGrid.Columns>
         </ui:DataGrid>
-        <TextBlock Grid.Row="3" Text="卸载备份（卸载前自动备份，可一键恢复）" FontSize="16" FontWeight="SemiBold" Margin="0,16,0,8" />
+        <TextBlock Grid.Row="3" Text="卸载备份" FontSize="16" FontWeight="SemiBold" Margin="0,16,0,8" />
         <ui:DataGrid Grid.Row="4" x:Name="BackupGrid" ItemsSource="{Binding Backups}" AutoGenerateColumns="False" CanUserAddRows="False"
                      HeadersVisibility="Column" SelectionMode="Single" IsReadOnly="True">
             <ui:DataGrid.Columns>
@@ -34,7 +34,7 @@
                 <DataGridTemplateColumn Header="操作" Width="120">
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
-                            <ui:Button Content="一键恢复" Click="Restore_Click" />
+                            <ui:Button Content="恢复" Click="Restore_Click" />
                         </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>

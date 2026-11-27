@@ -1,0 +1,65 @@
+<Page x:Class="UpdateHelper.App.Pages.InstallLogPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml" Title="安装记录"
+      Foreground="{DynamicResource TextFillColorPrimaryBrush}">
+    <Page.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+    </Page.Resources>
+    <Grid Margin="24,8,40,24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <TextBlock Grid.Row="0" Text="安装记录" FontSize="28" FontWeight="SemiBold" Margin="0,0,0,12" />
+
+        <ui:InfoBar Grid.Row="1" Title="安装监控未开启" Message="在“设置”里打开后才能使用。" Severity="Informational"
+                    IsOpen="True" IsClosable="False" Margin="0,0,0,12"
+                    Visibility="{Binding ModuleOff, Converter={StaticResource BoolToVisibility}}" />
+
+        <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,0,0,12">
+            <ui:Button Content="监控安装…" Appearance="Primary" Command="{Binding StartCommand}" ToolTip="{Binding Note}" />
+            <ui:Button Content="结束监控" Margin="8,0,0,0" Command="{Binding StopCommand}"
+                       Visibility="{Binding IsRunning, Converter={StaticResource BoolToVisibility}}" />
+            <ui:ProgressRing IsIndeterminate="True" Width="18" Height="18" Margin="16,0,0,0" VerticalAlignment="Center"
+                             Visibility="{Binding IsRunning, Converter={StaticResource BoolToVisibility}}" />
+            <TextBlock Text="{Binding Message}" VerticalAlignment="Center" Margin="12,0,0,0" Opacity="0.8" TextTrimming="CharacterEllipsis" />
+        </StackPanel>
+
+        <StackPanel Grid.Row="3" Margin="0,0,0,8">
+            <TextBlock Text="{Binding ResultTitle}" FontWeight="SemiBold" />
+            <TextBlock Text="{Binding Summary}" Opacity="0.7" Margin="0,2,0,0" />
+            <TextBlock Text="{Binding CompletenessText}" Foreground="{DynamicResource SystemFillColorCautionBrush}" TextWrapping="Wrap" Margin="0,2,0,0" />
+        </StackPanel>
+
+        <ui:DataGrid Grid.Row="4" x:Name="EntriesGrid" ItemsSource="{Binding Entries}" RowHeight="{DynamicResource UhRowHeight}"
+                     AutoGenerateColumns="False" CanUserAddRows="False" HeadersVisibility="Column" SelectionMode="Single" IsReadOnly="True">
+            <ui:DataGrid.Columns>
+                <DataGridTextColumn Header="类型" Binding="{Binding Kind}" Width="90" />
+                <DataGridTextColumn Header="位置" Binding="{Binding Path}" Width="*" />
+                <DataGridTextColumn Header="变化" Binding="{Binding Change}" Width="70" />
+                <DataGridTextColumn Header="写入者" Binding="{Binding Confidence}" Width="100" />
+            </ui:DataGrid.Columns>
+        </ui:DataGrid>
+        <TextBlock Grid.Row="4" Text="还没有安装记录。点“监控安装…”选一个安装程序，装完会在这里列出它改了什么。"
+                   HorizontalAlignment="Center" VerticalAlignment="Center" Opacity="0.6">
+            <TextBlock.Style>
+                <Style TargetType="TextBlock">
+                    <Setter Property="Visibility" Value="Collapsed" />
+                    <Style.Triggers>
+                        <MultiDataTrigger>
+                            <MultiDataTrigger.Conditions>
+                                <Condition Binding="{Binding HasItems, ElementName=EntriesGrid}" Value="False" />
+                                <Condition Binding="{Binding ResultTitle}" Value="{x:Null}" />
+                            </MultiDataTrigger.Conditions>
+                            <Setter Property="Visibility" Value="Visible" />
+                        </MultiDataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </TextBlock.Style>
+        </TextBlock>
+    </Grid>
+</Page>

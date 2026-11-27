@@ -92,7 +92,7 @@ public sealed partial class RuleSourcesViewModel(IAppBackend backend, IConfirmSe
         if (!value && config.Sources.Count > 0)   // 关闭且有源 → 确认
         {
             var ok = await confirm.ConfirmAsync("关闭第三方规则源",
-                "关闭后，你添加的第三方规则将全部停用，相关软件可能变回认不出 / 不再提示更新。确定关闭吗？");
+                "关闭后，所有第三方规则都会停用。");
             if (!ok) { GlobalEnabled = true; return; }
         }
         backend.SaveThirdPartyConfig(config with { ThirdPartyEnabled = value });
@@ -104,7 +104,7 @@ public sealed partial class RuleSourcesViewModel(IAppBackend backend, IConfirmSe
         if (!value)
         {
             var ok = await confirm.ConfirmAsync("停用这个源",
-                $"停用「{row.Note}」后，它的规则将不再生效，相关软件可能变回认不出 / 不再提示更新。确定停用吗？");
+                $"停用“{row.Note}”？它提供的规则将不再生效。");
             if (!ok) { await RefreshAsync(); return; }
         }
         Mutate(row.Id, s => s with { Enabled = value });
@@ -116,7 +116,7 @@ public sealed partial class RuleSourcesViewModel(IAppBackend backend, IConfirmSe
         if (value)
         {
             var ok = await confirm.ConfirmAsync("允许覆盖官方规则",
-                $"打开后，「{row.Note}」的规则会覆盖同名的官方规则（含安装包的发布者校验目标）。请确认你信任这个源。确定打开吗？");
+                $"允许“{row.Note}”覆盖同名的官方规则？只对你信任的源这样做。");
             if (!ok) { await RefreshAsync(); return; }
         }
         Mutate(row.Id, s => s with { AllowOverrideOfficial = value });
@@ -126,7 +126,7 @@ public sealed partial class RuleSourcesViewModel(IAppBackend backend, IConfirmSe
     public async Task DeleteAsync(ThirdPartySourceRow row)
     {
         var ok = await confirm.ConfirmAsync("删除这个源",
-            $"确定删除「{row.Note}」吗？它的本地缓存也会一起清理。");
+            $"删除“{row.Note}”？");
         if (!ok) return;
         var config = backend.GetThirdPartyConfig();
         backend.SaveThirdPartyConfig(config with { Sources = config.Sources.Where(s => s.Id != row.Id).ToList() });

@@ -15,7 +15,7 @@ public static class UninstallMessages
         if (parts.Count == 0) parts.Add("没有清理任何残留");
 
         var text = string.Join("；", parts) + "。";
-        if (removal.BackupId is not null) text += "已做备份，可在“历史”页一键恢复。";
+        if (removal.BackupId is not null) text += "已备份，可在“历史”里恢复。";
         if (removal.QuarantinePath is not null)
             text += $"注意：清理中途保存恢复记录失败，已有数据暂存在隔离区：{removal.QuarantinePath}，可从该目录手动找回。";
         if (nativeSkipped) text = "找不到软件自带的卸载程序，已改为强制删除。" + text;

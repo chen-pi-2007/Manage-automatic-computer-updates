@@ -10,13 +10,12 @@
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Margin="24,8,40,24">
             <TextBlock Text="设置" FontSize="28" FontWeight="SemiBold" Margin="0,0,0,16" />
-            <ui:InfoBar Title="提示" Message="{Binding AutoUpdateNote}" IsOpen="True" IsClosable="False" Severity="Informational" />
-
-            <ui:CardControl Header="更新模式" Margin="0,16,0,0">
+            <TextBlock Text="更新" FontSize="14" FontWeight="SemiBold" Margin="0,0,0,8" />
+            <ui:CardControl Header="更新模式">
                 <ComboBox SelectedIndex="{Binding ModeIndex}" MinWidth="160">
                     <ComboBoxItem Content="只提醒" />
-                    <ComboBoxItem Content="分级自动（待开发）" IsEnabled="False" />
-                    <ComboBoxItem Content="全部自动（待开发）" IsEnabled="False" />
+                    <ComboBoxItem Content="分级自动" Visibility="Collapsed" />
+                    <ComboBoxItem Content="全部自动" Visibility="Collapsed" />
                     <ComboBoxItem Content="打开才检查" />
                 </ComboBox>
             </ui:CardControl>
@@ -24,24 +23,8 @@
             <ui:CardControl Margin="0,4,0,0">
                 <ui:CardControl.Header>
                     <StackPanel>
-                        <TextBlock Text="观察期" />
-                        <TextBlock Text="新版本发布后先等几天，再自动安装（只在自动模式下生效）" FontSize="12" Opacity="0.7" />
-                    </StackPanel>
-                </ui:CardControl.Header>
-                <StackPanel Orientation="Horizontal">
-                    <Slider Minimum="0" Maximum="30" Width="200" IsSnapToTickEnabled="True" TickFrequency="1"
-                            Value="{Binding ObservationDays}" VerticalAlignment="Center" />
-                    <TextBlock Width="56" Margin="12,0,0,0" VerticalAlignment="Center">
-                        <Run Text="{Binding ObservationDays, Mode=OneWay}" /><Run Text=" 天" />
-                    </TextBlock>
-                </StackPanel>
-            </ui:CardControl>
-
-            <ui:CardControl Margin="0,4,0,0">
-                <ui:CardControl.Header>
-                    <StackPanel>
                         <TextBlock Text="检查间隔" />
-                        <TextBlock Text="电脑一直开着时，多久再检查一次" FontSize="12" Opacity="0.7" />
+                        <TextBlock Text="电脑开着时多久检查一次" FontSize="12" Opacity="0.7" />
                     </StackPanel>
                 </ui:CardControl.Header>
                 <StackPanel Orientation="Horizontal">
@@ -53,11 +36,12 @@
                 </StackPanel>
             </ui:CardControl>
 
-            <ui:CardControl Margin="0,4,0,0">
+            <TextBlock Text="运行" FontSize="14" FontWeight="SemiBold" Margin="0,24,0,8" />
+            <ui:CardControl>
                 <ui:CardControl.Header>
                     <StackPanel>
                         <TextBlock Text="托盘图标" />
-                        <TextBlock Text="关闭窗口时缩到右下角，而不是退出" FontSize="12" Opacity="0.7" />
+                        <TextBlock Text="关闭窗口时最小化到通知区域" FontSize="12" Opacity="0.7" />
                     </StackPanel>
                 </ui:CardControl.Header>
                 <ui:ToggleSwitch IsChecked="{Binding TrayEnabled}" />
@@ -89,11 +73,11 @@
                 </StackPanel>
             </ui:CardControl>
 
-            <ui:CardControl Margin="0,4,0,0">
+            <ui:CardControl>
                 <ui:CardControl.Header>
                     <StackPanel>
                         <TextBlock Text="开机自动启动" />
-                        <TextBlock Text="开机后自动到托盘运行，按设置的间隔检查更新" FontSize="12" Opacity="0.7" />
+                        <TextBlock Text="开机后在通知区域运行" FontSize="12" Opacity="0.7" />
                     </StackPanel>
                 </ui:CardControl.Header>
                 <ui:ToggleSwitch IsChecked="{Binding StartWithWindows}" />
@@ -102,60 +86,34 @@
             <ui:CardControl Margin="0,4,0,0">
                 <ui:CardControl.Header>
                     <StackPanel>
-                        <TextBlock Text="监控模块（可选）" />
+                        <TextBlock Text="安装监控" />
                         <TextBlock Text="{Binding MonitorNote}" FontSize="12" Opacity="0.7" TextWrapping="Wrap" />
-                        <TextBlock Text="{Binding MonitorMessage}" FontSize="12" Foreground="{DynamicResource SystemFillColorCriticalBrush}" TextWrapping="Wrap" />
+                        <TextBlock Text="{Binding MonitorMessage}" FontSize="12" Foreground="{DynamicResource SystemFillColorCriticalBrush}" TextWrapping="Wrap">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding MonitorMessage}" Value="{x:Null}">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding MonitorMessage}" Value="">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
                     </StackPanel>
                 </ui:CardControl.Header>
-                <ui:ToggleSwitch IsChecked="{Binding MonitorModuleEnabled}" IsEnabled="{Binding MonitorToggleEnabled}" />
+                <ui:ToggleSwitch IsChecked="{Binding MonitorModuleEnabled}" IsEnabled="{Binding MonitorToggleEnabled}"
+                                 ToolTip="打开或关闭时各需要一次管理员确认" />
             </ui:CardControl>
-
-            <Border Margin="0,4,0,0" Padding="16,12" CornerRadius="4"
-                    Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
-                    BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}" BorderThickness="1"
-                    DataContext="{Binding Source={x:Static app:AppHost.MonitorInstall}}">
-                <StackPanel>
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-                        <StackPanel Margin="0,0,16,0">
-                            <TextBlock Text="监控安装" />
-                            <TextBlock Text="{Binding Note}" FontSize="12" Opacity="0.7" TextWrapping="Wrap" />
-                            <TextBlock Text="需要先打开上面的「监控模块」。" FontSize="12" Opacity="0.7" />
-                        </StackPanel>
-                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                            <ui:Button Content="选择安装程序并监控…" Appearance="Primary" Command="{Binding StartCommand}" />
-                            <ui:Button Content="结束监控" Margin="8,0,0,0" Command="{Binding StopCommand}"
-                                       Visibility="{Binding IsRunning, Converter={StaticResource BoolToVisibility}}" />
-                        </StackPanel>
-                    </Grid>
-                    <ui:ProgressRing IsIndeterminate="True" Width="20" Height="20" HorizontalAlignment="Left" Margin="0,8,0,0"
-                                     Visibility="{Binding IsRunning, Converter={StaticResource BoolToVisibility}}" />
-                    <TextBlock Text="{Binding Message}" FontSize="12" TextWrapping="Wrap" Margin="0,6,0,0" />
-                    <TextBlock Text="{Binding ResultTitle}" FontWeight="SemiBold" Margin="0,10,0,0" />
-                    <TextBlock Text="{Binding Summary}" FontSize="12" Opacity="0.8" />
-                    <TextBlock Text="{Binding CompletenessText}" FontSize="12" Opacity="0.8" TextWrapping="Wrap" />
-                    <ui:DataGrid ItemsSource="{Binding Entries}" AutoGenerateColumns="False" CanUserAddRows="False"
-                                 HeadersVisibility="Column" SelectionMode="Single" IsReadOnly="True"
-                                 MaxHeight="360" Margin="0,8,0,0">
-                        <ui:DataGrid.Columns>
-                            <DataGridTextColumn Header="类型" Binding="{Binding Kind}" Width="80" />
-                            <DataGridTextColumn Header="可信度" Binding="{Binding Confidence}" Width="80" />
-                            <DataGridTextColumn Header="变化" Binding="{Binding Change}" Width="64" />
-                            <DataGridTextColumn Header="位置" Binding="{Binding Path}" Width="*" />
-                        </ui:DataGrid.Columns>
-                    </ui:DataGrid>
-                </StackPanel>
-            </Border>
 
             <TextBlock Text="外观" FontSize="14" FontWeight="SemiBold" Margin="0,24,0,8" />
             <ui:CardControl>
                 <ui:CardControl.Header>
                     <StackPanel>
                         <TextBlock Text="主题" />
-                        <TextBlock Text="浅色、深色，或跟着 Windows 一起切换" FontSize="12" Opacity="0.7" />
+                        
                     </StackPanel>
                 </ui:CardControl.Header>
                 <ComboBox SelectedIndex="{Binding ThemeIndex}" MinWidth="160">
@@ -169,7 +127,7 @@
                 <ui:CardControl.Header>
                     <StackPanel>
                         <TextBlock Text="强调色" />
-                        <TextBlock Text="按钮、选中项和图表的颜色" FontSize="12" Opacity="0.7" />
+                        
                     </StackPanel>
                 </ui:CardControl.Header>
                 <ComboBox ItemsSource="{Binding AccentOptions}" SelectedIndex="{Binding AccentIndex}" MinWidth="160">
@@ -200,12 +158,12 @@
                 <ui:CardControl.Header>
                     <StackPanel>
                         <TextBlock Text="窗口背景" />
-                        <TextBlock Text="云母会透出一点桌面颜色；亚克力更通透；纯色最省资源" FontSize="12" Opacity="0.7" />
+                        
                     </StackPanel>
                 </ui:CardControl.Header>
                 <ComboBox SelectedIndex="{Binding BackdropIndex}" MinWidth="160">
                     <ComboBoxItem Content="云母（Mica）" />
-                    <ComboBoxItem Content="亚克力（半透明）" />
+                    <ComboBoxItem Content="亚克力" />
                     <ComboBoxItem Content="纯色" />
                 </ComboBox>
             </ui:CardControl>
@@ -214,7 +172,7 @@
                 <ui:CardControl.Header>
                     <StackPanel>
                         <TextBlock Text="文字大小" />
-                        <TextBlock Text="列表和按钮上的文字" FontSize="12" Opacity="0.7" />
+                        
                     </StackPanel>
                 </ui:CardControl.Header>
                 <ComboBox SelectedIndex="{Binding TextSizeIndex}" MinWidth="160">
@@ -228,7 +186,7 @@
                 <ui:CardControl.Header>
                     <StackPanel>
                         <TextBlock Text="紧凑模式" />
-                        <TextBlock Text="表格行更矮，一屏能看到更多软件" FontSize="12" Opacity="0.7" />
+                        <TextBlock Text="表格行更矮" FontSize="12" Opacity="0.7" />
                     </StackPanel>
                 </ui:CardControl.Header>
                 <ui:ToggleSwitch IsChecked="{Binding Compact}" />

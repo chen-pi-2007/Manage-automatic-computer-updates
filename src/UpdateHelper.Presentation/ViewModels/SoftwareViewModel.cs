@@ -1,11 +1,33 @@
-﻿using System.Collections.ObjectModel;
+using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using UpdateHelper.Core.Grouping;
 
 namespace UpdateHelper.Presentation.ViewModels;
 
 /// <summary>Icon 为 null 时界面显示通用图标。</summary>
-public sealed record SoftwareRow(string Name, string Publisher, string Version, string Category, string Components, string Location, SoftwareGroup Group, IconSource? Icon = null);
+public sealed record SoftwareRow(string Name, string Publisher, string Version, string Category, string Components, string Location, SoftwareGroup Group, IconSource? Icon = null)
+{
+    /// <summary>登记的大小（主条目加组件，KB）；都没登记时为 null。</summary>
+    public long? SizeKb { get; } = SumSize(Group);
+
+    /// <summary>界面显示的大小，如"356 MB""1.2 GB"；没登记时为空。</summary>
+    public string SizeText => FormatSize(SizeKb);
+
+    private static long? SumSize(SoftwareGroup g)
+    {
+        var sizes = (g.Primary is null ? g.Components : g.Components.Prepend(g.Primary))
+            .Select(e => e.EstimatedSizeKb).Where(k => k is > 0).ToList();
+        return sizes.Count == 0 ? null : sizes.Sum();
+    }
+
+    public static string FormatSize(long? kb) => kb switch
+    {
+        null => "",
+        < 1024 => $"{kb} KB",
+        < 1024 * 1024 => $"{kb / 1024.0:0} MB",
+        _ => $"{kb / 1024.0 / 1024.0:0.0} GB",
+    };
+}
 
 /// <summary>我的软件：已归组的软件列表，默认只显示普通软件和开发工具，可搜索。</summary>
 public sealed partial class SoftwareViewModel : ObservableObject

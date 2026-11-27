@@ -156,7 +156,7 @@ public sealed class SettingsViewModel : ObservableObject
     }
 
     /// <summary>设置页上监控模块的说明：可选、默认关闭；开 / 关各需要一次管理员确认。</summary>
-    public string MonitorNote => "监控模块是可选功能，默认关闭：开启后可在安装软件时记录它新增了哪些文件和注册表，日后卸载更干净。打开开关会弹一次管理员确认框，注册监控用的计划任务；关闭开关同样会弹一次管理员确认框，删除这个计划任务（确认框被取消则开关保持原状）。不开启不影响其他任何功能。";
+    public string MonitorNote => "安装软件时记录它新增的文件和注册表，卸载时清得更干净";
 
     public int ModeIndex
     {
@@ -245,7 +245,6 @@ public sealed class SettingsViewModel : ObservableObject
 
     public string? SaveError => _settings.SaveError;
 
-    public string AutoUpdateNote => "现在会按设置的间隔自动检查更新，发现更新时通知你。免确认更新、彻底卸载（在“我的软件”里卸载并清理残留，删除前自动备份、可在“历史”一键恢复）都已经可用。自动安装（分级自动、全部自动）仍在开发中，暂未启用。";
 }
 
 /// <summary>强调色选项：显示名和颜色（null = 跟随系统）。</summary>

@@ -31,7 +31,7 @@ public sealed class LeftoverViewModel
     public IReadOnlyList<LeftoverRow> Rows { get; }
     public string Summary { get; }
     public string DisclaimerText =>
-        "扫描只能尽量找全，做不到 100%。删除前会先备份，可在“历史”页一键恢复。";
+        "删除前会自动备份，可在“历史”里恢复";
 
     /// <summary>当前被勾选的残留项（按表格顺序）。</summary>
     public IReadOnlyList<LeftoverItem> SelectedItems => Rows.Where(r => r.Checked).Select(r => r.Item).ToList();

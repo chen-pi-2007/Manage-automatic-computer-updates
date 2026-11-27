@@ -34,6 +34,8 @@ public sealed partial class UpdateRow : ObservableObject
     public string? BlockReason { get; }
     public string Name => Update.Group?.Name ?? Update.Candidate.Name;
     public string Versions => $"{Update.Candidate.InstalledVersion} → {Update.Candidate.AvailableVersion}";
+    public string InstalledVersion => Update.Candidate.InstalledVersion;
+    public string AvailableVersion => Update.Candidate.AvailableVersion;
     public string TierName => Display.TierName(Update.Tier);
     public string Reason => Update.Reason;
 
@@ -66,7 +68,7 @@ public sealed partial class UpdatesViewModel : ObservableObject
     public ObservableCollection<UpdateRow> Rows { get; } = [];
     public ObservableCollection<string> LastResults { get; } = [];
 
-    public string Summary => $"{Rows.Count} 个更新，已选 {Rows.Count(r => r.IsSelected)} 个";
+    public string Summary => Rows.Count == 0 ? "" : $"{Rows.Count} 个更新，已选 {Rows.Count(r => r.IsSelected)} 个";
 
     private bool CanInstall() => !_state.IsBusy && Rows.Any(r => r.IsSelected);
 

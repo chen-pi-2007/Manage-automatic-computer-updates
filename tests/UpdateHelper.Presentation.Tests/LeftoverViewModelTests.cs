@@ -69,7 +69,7 @@ public sealed class LeftoverViewModelTests
     [Fact]
     public void Has_disclaimer()
     {
-        Assert.Contains("做不到 100%", new LeftoverViewModel([]).DisclaimerText);
+        Assert.Contains("自动备份", new LeftoverViewModel([]).DisclaimerText);
     }
 
     [Fact]
@@ -94,7 +94,7 @@ public sealed class LeftoverViewModelTests
     public void Uninstall_note_no_longer_says_coming_soon()
     {
         Assert.DoesNotContain("将在后台助手完成后提供", new LeftoverViewModel([]).DisclaimerText);
-        Assert.Contains("做不到 100%", new LeftoverViewModel([]).DisclaimerText);
+        Assert.Contains("自动备份", new LeftoverViewModel([]).DisclaimerText);
     }
 
     [Fact]
