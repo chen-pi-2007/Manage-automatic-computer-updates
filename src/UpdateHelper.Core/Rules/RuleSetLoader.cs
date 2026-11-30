@@ -56,9 +56,9 @@ public static class RuleSetLoader
     {
         // 排序保证：官方被顶掉时，existing 必是"开了覆盖的第三方"
         if (existing.Trust == RuleTrust.ThirdParty && incoming.Trust == RuleTrust.Official)
-            return $"官方规则 {incoming.Id} 已被你允许覆盖的第三方源「{existing.SourceName}」覆盖";
+            return $"官方规则 {incoming.Id} 已被你允许覆盖的第三方源“{existing.SourceName}”覆盖";
         if (existing.Trust == RuleTrust.Official && incoming.Trust == RuleTrust.ThirdParty)
-            return $"第三方规则 {incoming.Id}（来自「{incoming.SourceName}」）与官方规则同名，未开启覆盖，已忽略";
+            return $"第三方规则 {incoming.Id}（来自“{incoming.SourceName}”）与官方规则同名，未开启覆盖，已忽略";
         return $"{file}: id {incoming.Id} 与 {existing.SourceFile} 重复，已忽略";
     }
 

@@ -19,7 +19,7 @@ public sealed class BackgroundViewModel : ObservableObject
     }
 
     public ObservableCollection<BackgroundRow> Rows { get; } = [];
-    public string CountText => $"共 {Rows.Count} 个后台项目";
+    public string CountText => $"共 {Rows.Count} 项";
 
     private void Rebuild()
     {

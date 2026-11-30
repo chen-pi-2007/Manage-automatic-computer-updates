@@ -14,8 +14,6 @@
             <ui:CardControl Header="更新模式">
                 <ComboBox SelectedIndex="{Binding ModeIndex}" MinWidth="160">
                     <ComboBoxItem Content="只提醒" />
-                    <ComboBoxItem Content="分级自动" Visibility="Collapsed" />
-                    <ComboBoxItem Content="全部自动" Visibility="Collapsed" />
                     <ComboBoxItem Content="打开才检查" />
                 </ComboBox>
             </ui:CardControl>
@@ -73,7 +71,7 @@
                 </StackPanel>
             </ui:CardControl>
 
-            <ui:CardControl>
+            <ui:CardControl Margin="0,4,0,0">
                 <ui:CardControl.Header>
                     <StackPanel>
                         <TextBlock Text="开机自动启动" />
@@ -113,7 +111,6 @@
                 <ui:CardControl.Header>
                     <StackPanel>
                         <TextBlock Text="主题" />
-                        
                     </StackPanel>
                 </ui:CardControl.Header>
                 <ComboBox SelectedIndex="{Binding ThemeIndex}" MinWidth="160">
@@ -127,7 +124,6 @@
                 <ui:CardControl.Header>
                     <StackPanel>
                         <TextBlock Text="强调色" />
-                        
                     </StackPanel>
                 </ui:CardControl.Header>
                 <ComboBox ItemsSource="{Binding AccentOptions}" SelectedIndex="{Binding AccentIndex}" MinWidth="160">
@@ -158,7 +154,6 @@
                 <ui:CardControl.Header>
                     <StackPanel>
                         <TextBlock Text="窗口背景" />
-                        
                     </StackPanel>
                 </ui:CardControl.Header>
                 <ComboBox SelectedIndex="{Binding BackdropIndex}" MinWidth="160">
@@ -172,7 +167,6 @@
                 <ui:CardControl.Header>
                     <StackPanel>
                         <TextBlock Text="文字大小" />
-                        
                     </StackPanel>
                 </ui:CardControl.Header>
                 <ComboBox SelectedIndex="{Binding TextSizeIndex}" MinWidth="160">

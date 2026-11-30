@@ -21,7 +21,7 @@
                     Visibility="{Binding ModuleOff, Converter={StaticResource BoolToVisibility}}" />
 
         <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,0,0,12">
-            <ui:Button Content="监控安装…" Appearance="Primary" Command="{Binding StartCommand}" ToolTip="{Binding Note}" />
+            <ui:Button Content="监控安装…" Appearance="Primary" Command="{Binding StartCommand}" ToolTip="{Binding Note}" ToolTipService.ShowOnDisabled="True" />
             <ui:Button Content="结束监控" Margin="8,0,0,0" Command="{Binding StopCommand}"
                        Visibility="{Binding IsRunning, Converter={StaticResource BoolToVisibility}}" />
             <ui:ProgressRing IsIndeterminate="True" Width="18" Height="18" Margin="16,0,0,0" VerticalAlignment="Center"

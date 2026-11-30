@@ -13,10 +13,11 @@ public sealed record SoftwareRow(string Name, string Publisher, string Version, 
     /// <summary>界面显示的大小，如"356 MB""1.2 GB"；没登记时为空。</summary>
     public string SizeText => FormatSize(SizeKb);
 
-    private static long? SumSize(SoftwareGroup g)
+    // 主条目登记了大小就只用它：WiX/Burn 打包的软件主条目已经包含子包，再加组件会算重
+    public static long? SumSize(SoftwareGroup g)
     {
-        var sizes = (g.Primary is null ? g.Components : g.Components.Prepend(g.Primary))
-            .Select(e => e.EstimatedSizeKb).Where(k => k is > 0).ToList();
+        if (g.Primary?.EstimatedSizeKb is > 0 and var own) return own;
+        var sizes = g.Components.Select(e => e.EstimatedSizeKb).Where(k => k is > 0).ToList();
         return sizes.Count == 0 ? null : sizes.Sum();
     }
 
@@ -24,7 +25,7 @@ public sealed record SoftwareRow(string Name, string Publisher, string Version, 
     {
         null => "",
         < 1024 => $"{kb} KB",
-        < 1024 * 1024 => $"{kb / 1024.0:0} MB",
+        < 1023 * 1024 => $"{kb / 1024.0:0} MB",   // 1023.5 MB 起显示成 1.0 GB，不出现"1024 MB"
         _ => $"{kb / 1024.0 / 1024.0:0.0} GB",
     };
 }

@@ -85,7 +85,7 @@ public sealed class RealBackend(string rulesDirectory, RuleSourceStore? sourceSt
             throw new InvalidOperationException(pathError);
 
         if (!await Task.Run(() => _agent.GetStatus() == AgentStatus.Ready && _agent.MonitorTaskExists(), ct))
-            throw new InvalidOperationException("监控模块还没有启用，请先到“设置”里打开“监控模块”。");
+            throw new InvalidOperationException("安装监控还没有打开，请先到“设置”里打开。");
 
         // 先把监控服务拉起来并等它的管道就绪，再连接：否则安装最初几秒的动作会漏记
         var pipePath = @"\\.\pipe\" + AgentPaths.MonitorPipeName(AgentPaths.CurrentUserSid());

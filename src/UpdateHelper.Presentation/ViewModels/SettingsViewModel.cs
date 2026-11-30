@@ -91,11 +91,11 @@ public sealed class SettingsViewModel : ObservableObject
         try
         {
             var error = await enable();
-            if (error is not null) failure = $"没有启用监控模块：{error}。已保持关闭。";
+            if (error is not null) failure = $"没有打开安装监控：{error}";
         }
         catch (Exception ex)
         {
-            failure = $"启用监控模块失败：{ex.Message}。已保持关闭。";
+            failure = $"没有打开安装监控：{ex.Message}";
         }
         finally
         {
@@ -113,11 +113,11 @@ public sealed class SettingsViewModel : ObservableObject
         try
         {
             var error = await disable();
-            if (error is not null) failure = $"没有关闭监控模块：{error}。监控任务可能仍在系统里，已保持开启。";
+            if (error is not null) failure = $"没有关闭安装监控：{error}";
         }
         catch (Exception ex)
         {
-            failure = $"关闭监控模块失败：{ex.Message}。已保持开启。";
+            failure = $"没有关闭安装监控：{ex.Message}";
         }
         finally
         {
@@ -152,16 +152,18 @@ public sealed class SettingsViewModel : ObservableObject
         }
         if (_monitorBusy || exists || !MonitorModuleEnabled) return;   // 查询期间用户已开始操作 / 状态已变：不覆盖
         _settings.Update(s => s with { MonitorModuleEnabled = false });
-        MonitorMessage = "监控任务已不存在（可能随“免确认助手”一起被关闭了），监控模块已自动设为关闭；需要时可重新打开。";
+        MonitorMessage = "监控任务已不在系统里，安装监控已自动关闭";
     }
 
     /// <summary>设置页上监控模块的说明：可选、默认关闭；开 / 关各需要一次管理员确认。</summary>
     public string MonitorNote => "安装软件时记录它新增的文件和注册表，卸载时清得更干净";
 
+    /// <summary>下拉框只有两项：0 = 只提醒，1 = 打开才检查。
+    /// 旧配置里还没做好的自动模式按"只提醒"显示——它们的实际行为本来就和只提醒一样。</summary>
     public int ModeIndex
     {
-        get => (int)_settings.Current.Mode;
-        set => _settings.Update(s => s with { Mode = (UpdateMode)value });
+        get => _settings.Current.Mode == UpdateMode.OnOpenOnly ? 1 : 0;
+        set => _settings.Update(s => s with { Mode = value == 1 ? UpdateMode.OnOpenOnly : UpdateMode.NotifyOnly });
     }
 
     public int ObservationDays

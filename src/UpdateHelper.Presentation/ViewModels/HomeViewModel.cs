@@ -17,7 +17,6 @@ public sealed partial class HomeViewModel : ObservableObject
         _state = state;
         _settings = settings;
         _state.PropertyChanged += OnStateChanged;
-        _settings.PropertyChanged += (_, _) => OnPropertyChanged(nameof(ModeIndex));
     }
 
     private IEnumerable<JudgedUpdate> Visible => _state.Updates.Where(u => u.Tier != UpdateTier.Ignored);
@@ -41,23 +40,11 @@ public sealed partial class HomeViewModel : ObservableObject
 
     public string? Warning => _state.Warning;
 
-    public int ModeIndex
-    {
-        get => (int)_settings.Current.Mode;
-        set => _settings.Update(s => s with { Mode = (UpdateMode)value });
-    }
-
-    private bool CanCheck() => !_state.IsBusy;
-
-    [RelayCommand(CanExecute = nameof(CanCheck))]
-    private Task CheckNowAsync() => _state.RefreshAsync();
-
     private void OnStateChanged(object? sender, PropertyChangedEventArgs e)
     {
         OnPropertyChanged(nameof(SummaryTitle));
         OnPropertyChanged(nameof(LastCheckedText));
         OnPropertyChanged(nameof(SoftwareCountText));
         OnPropertyChanged(nameof(Warning));
-        if (e.PropertyName == nameof(AppState.IsBusy)) CheckNowCommand.NotifyCanExecuteChanged();
     }
 }

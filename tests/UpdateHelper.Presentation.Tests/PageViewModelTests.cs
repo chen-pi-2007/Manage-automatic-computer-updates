@@ -57,33 +57,43 @@ public sealed class PageViewModelTests : IDisposable
     }
 
     [Fact]
-    public async Task Home_check_now_is_disabled_while_busy()   // Review Focus 1
+    public async Task Home_summary_shows_progress_while_busy()
     {
         var gate = new TaskCompletionSource();
         var state = new AppState(new FakeBackend { ScanGate = gate });
         var home = new HomeViewModel(state, Settings());
 
         var refresh = state.RefreshAsync();
-        Assert.False(home.CheckNowCommand.CanExecute(null));
         Assert.Equal("正在扫描电脑上的软件……", home.SummaryTitle);
 
         gate.SetResult();
         await refresh;
-        Assert.True(home.CheckNowCommand.CanExecute(null));
+        Assert.NotEqual("正在扫描电脑上的软件……", home.SummaryTitle);
+    }
+
+    [Theory]
+    [InlineData(UpdateMode.NotifyOnly, 0)]
+    [InlineData(UpdateMode.OnOpenOnly, 1)]
+    [InlineData(UpdateMode.Tiered, 0)]     // 自动模式还没做，旧配置里存了也按"只提醒"显示
+    [InlineData(UpdateMode.FullAuto, 0)]
+    public void Mode_dropdown_has_two_items_mapped_to_modes(UpdateMode stored, int shown)
+    {
+        var service = new SettingsService(new SettingsStore(Path.Combine(_dir, "settings.json")));
+        service.Update(s => s with { Mode = stored });
+        Assert.Equal(shown, new SettingsViewModel(service).ModeIndex);
     }
 
     [Fact]
-    public void Mode_is_shared_between_home_and_settings_and_saved()
+    public void Choosing_from_mode_dropdown_saves_the_right_mode()
     {
         var path = Path.Combine(_dir, "settings.json");
-        var service = new SettingsService(new SettingsStore(path));
-        var home = new HomeViewModel(new AppState(new FakeBackend()), service);
-        var settings = new SettingsViewModel(service);
-
-        home.ModeIndex = (int)UpdateMode.Tiered;
-
-        Assert.Equal((int)UpdateMode.Tiered, settings.ModeIndex);
-        Assert.Equal(UpdateMode.Tiered, new SettingsStore(path).Load().Mode);
+        var vm = new SettingsViewModel(new SettingsService(new SettingsStore(path)));
+        vm.ModeIndex = 1;
+        Assert.Equal(UpdateMode.OnOpenOnly, new SettingsStore(path).Load().Mode);
+        vm.ModeIndex = 0;
+        Assert.Equal(UpdateMode.NotifyOnly, new SettingsStore(path).Load().Mode);
+        vm.ModeIndex = 2;   // 越界也不会写进没做好的自动模式
+        Assert.Equal(UpdateMode.NotifyOnly, new SettingsStore(path).Load().Mode);
     }
 
     [Fact]
@@ -162,7 +172,7 @@ public sealed class PageViewModelTests : IDisposable
         Assert.Equal(("计划任务", "WPS Office", "WPS 的自动更新任务"), (wps.Kind, wps.Owner, wps.Explanation));
         var g = vm.Rows.Single(r => r.Name == "gupdate");
         Assert.Equal(("服务", "（未归属）", "未知用途"), (g.Kind, g.Owner, g.Explanation));
-        Assert.Equal("共 2 个后台项目", vm.CountText);
+        Assert.Equal("共 2 项", vm.CountText);
     }
 
     // —— 历史 ——
@@ -192,6 +202,33 @@ public sealed class PageViewModelTests : IDisposable
     [InlineData(512L, "512 KB")]
     [InlineData(364544L, "356 MB")]
     [InlineData(1258291L, "1.2 GB")]
+    [InlineData(1047990L, "1.0 GB")]   // 1023.4 MB 附近不显示成"1024 MB"
     public void Software_size_is_formatted_like_explorer(long? kb, string expected) =>
         Assert.Equal(expected, SoftwareRow.FormatSize(kb));
+
+    private static UninstallEntry SizedEntry(string name, long? kb) =>
+        new(name, UninstallHive.LocalMachine64, name, "1.0", null, null, null, null, false, null, null, kb);
+
+    [Fact]
+    public void Software_size_uses_primary_only_when_it_has_one()
+    {
+        // Burn/WiX：主条目已含子包，再加组件会算重
+        var g = new UpdateHelper.Core.Grouping.SoftwareGroup { Name = "VS", Primary = SizedEntry("VS", 2048) };
+        g.Components.Add(SizedEntry("sub1", 1024));
+        Assert.Equal(2048, SoftwareRow.SumSize(g));
+    }
+
+    [Fact]
+    public void Software_size_falls_back_to_components_and_null_when_none()
+    {
+        var g = new UpdateHelper.Core.Grouping.SoftwareGroup { Name = "A", Primary = SizedEntry("A", null) };
+        g.Components.Add(SizedEntry("c1", 100));
+        g.Components.Add(SizedEntry("c2", 0));
+        g.Components.Add(SizedEntry("c3", 50));
+        Assert.Equal(150, SoftwareRow.SumSize(g));
+
+        var empty = new UpdateHelper.Core.Grouping.SoftwareGroup { Name = "B", Primary = SizedEntry("B", null) };
+        Assert.Null(SoftwareRow.SumSize(empty));
+        Assert.Equal("", new SoftwareRow("B", "", "", "", "", "", empty).SizeText);
+    }
 }
